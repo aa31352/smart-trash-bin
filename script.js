@@ -19,6 +19,11 @@
 	const exportCsvBtn = document.getElementById('exportCsvBtn');
 	const alertBanner = document.getElementById('alertBanner');
 	const alertText = document.getElementById('alertText');
+	const googleSignInBtn = document.getElementById('googleSignInBtn');
+	const userMenu = document.getElementById('userMenu');
+	const userAvatar = document.getElementById('userAvatar');
+	const userName = document.getElementById('userName');
+	const signOutBtn = document.getElementById('signOutBtn');
 
 	// Gauge constants
 	const RADIUS = 100;
@@ -35,6 +40,8 @@
 
 	// LocalStorage keys
 	const STORAGE_KEY = 'smartTrashBinHistory';
+	const AUTH_KEY = 'smartTrashBinAuthUser';
+	const GOOGLE_CLIENT_ID = 'REPLACE_WITH_YOUR_CLIENT_ID.apps.googleusercontent.com';
 
 	// Utility: get now as human-readable string
 	function formatTime(date) {
@@ -42,6 +49,79 @@
 			year: 'numeric', month: 'short', day: '2-digit',
 			hour: '2-digit', minute: '2-digit', second: '2-digit'
 		});
+	}
+
+	// Auth helpers
+	function base64UrlDecode(str) {
+		str = str.replace(/-/g, '+').replace(/_/g, '/');
+		const pad = str.length % 4;
+		if (pad) str += '='.repeat(4 - pad);
+		return atob(str);
+	}
+	function decodeJwt(token) {
+		try {
+			const payload = token.split('.')[1];
+			return JSON.parse(base64UrlDecode(payload));
+		} catch (e) { return null; }
+	}
+	function showSignedIn(profile) {
+		if (!profile) return;
+		if (userAvatar) userAvatar.src = profile.picture || '';
+		if (userName) userName.textContent = profile.name || profile.email || 'User';
+		if (googleSignInBtn) googleSignInBtn.classList.add('hidden');
+		if (userMenu) userMenu.classList.remove('hidden');
+	}
+	function showSignedOut() {
+		if (userAvatar) userAvatar.src = '';
+		if (userName) userName.textContent = '';
+		if (googleSignInBtn) googleSignInBtn.classList.remove('hidden');
+		if (userMenu) userMenu.classList.add('hidden');
+	}
+	function onGoogleCredential(response) {
+		const token = response && response.credential;
+		if (!token) return;
+		const payload = decodeJwt(token);
+		if (!payload) return;
+		const profile = {
+			name: payload.name,
+			email: payload.email,
+			picture: payload.picture,
+			sub: payload.sub,
+			exp: payload.exp,
+			idToken: token
+		};
+		localStorage.setItem(AUTH_KEY, JSON.stringify(profile));
+		showSignedIn(profile);
+	}
+	function initGoogleSignIn() {
+		if (!window.google || !google.accounts || !google.accounts.id) {
+			// Retry until script loads
+			setTimeout(initGoogleSignIn, 300);
+			return;
+		}
+		if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.startsWith('REPLACE_WITH_')) {
+			// Client ID not configured; hide button
+			if (googleSignInBtn) googleSignInBtn.title = 'Configure Google Client ID to enable Sign-In';
+			return;
+		}
+		google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential, auto_select: false });
+		if (googleSignInBtn) {
+			google.accounts.id.renderButton(googleSignInBtn, { theme: 'filled_black', size: 'medium', shape: 'pill', text: 'signin_with' });
+		}
+		google.accounts.id.prompt();
+	}
+	function signOut() {
+		localStorage.removeItem(AUTH_KEY);
+		try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) {}
+		showSignedOut();
+	}
+	function restoreAuthFromStorage() {
+		try {
+			const raw = localStorage.getItem(AUTH_KEY);
+			if (!raw) { showSignedOut(); return; }
+			const profile = JSON.parse(raw);
+			showSignedIn(profile);
+		} catch (e) { showSignedOut(); }
 	}
 
 	// Utility: persist and load history
@@ -246,6 +326,7 @@
 	if (manualUpdateBtn) manualUpdateBtn.addEventListener('click', manualUpdate);
 	if (clearHistoryBtn) clearHistoryBtn.addEventListener('click', clearHistory);
 	if (exportCsvBtn) exportCsvBtn.addEventListener('click', exportCsv);
+	if (signOutBtn) signOutBtn.addEventListener('click', signOut);
 
 	// Init: render stored history and set initial UI
 	renderHistoryFromStorage();
@@ -257,6 +338,8 @@
 	} else {
 		updateUI(0, new Date());
 	}
+	restoreAuthFromStorage();
+	initGoogleSignIn();
 
 	// Optional: auto-start simulation after a short delay for demo convenience
 	setTimeout(() => startSimulation(), 600);

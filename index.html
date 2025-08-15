@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -22,6 +23,14 @@
         <a href="#history" class="nav-link"><i class="fa-regular fa-clock"></i><span>History</span></a>
         <a href="#about" class="nav-link"><i class="fa-regular fa-circle-question"></i><span>About</span></a>
         <a href="#usageGuideline" class="nav-link"><i class="fa-solid fa-book"></i><span>UsageGuideline</span></a>
+        <div class="auth-area">
+          <div id="googleSignInBtn"></div>
+          <div id="userMenu" class="user-menu hidden">
+            <img id="userAvatar" class="avatar" alt="User avatar" width="28" height="28" />
+            <span id="userName" class="user-name">User</span>
+            <button id="signOutBtn" class="btn btn-secondary" type="button"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+          </div>
+        </div>
       </nav>
     </div>
   </header>
