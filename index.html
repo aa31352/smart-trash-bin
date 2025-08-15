@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Trash Bin Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <i class="fa-solid fa-recycle brand-icon" aria-hidden="true"></i>
+        <h1 class="brand-title">Smart Trash Bin Monitor</h1>
+      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#dashboard" class="nav-link"><i class="fa-solid fa-gauge"></i><span>Dashboard</span></a>
+        <a href="#history" class="nav-link"><i class="fa-regular fa-clock"></i><span>History</span></a>
+        <a href="#about" class="nav-link"><i class="fa-regular fa-circle-question"></i><span>About</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="alertBanner" class="alert-banner" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <div class="container alert-inner">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span id="alertText">Bin is nearly full</span>
+    </div>
+  </div>
+
+  <main>
+    <section id="dashboard" class="section">
+      <div class="container">
+        <div class="dashboard-grid">
+          <article class="card gauge-card" aria-labelledby="gaugeTitle">
+            <h2 id="gaugeTitle" class="card-title"><i class="fa-solid fa-trash-can"></i> Current Fill Level</h2>
+            <div class="gauge-wrapper">
+              <div class="gauge" role="img" aria-label="Circular gauge showing current fill level">
+                <svg class="gauge-svg" viewBox="0 0 240 240" width="240" height="240" aria-hidden="true">
+                  <circle class="gauge-track" cx="120" cy="120" r="100" />
+                  <circle id="gaugeProgress" class="gauge-progress" cx="120" cy="120" r="100" />
+                </svg>
+                <div class="gauge-center">
+                  <div id="percentText" class="gauge-percent">0%</div>
+                  <div class="gauge-label">Fill Level</div>
+                </div>
+              </div>
+            </div>
+            <div class="progress-fallback" aria-hidden="true">
+              <div class="progress"><div id="bar" class="bar" style="width: 0%"></div></div>
+            </div>
+          </article>
+
+          <article class="card status-card" aria-labelledby="statusTitle">
+            <h2 id="statusTitle" class="card-title"><i class="fa-solid fa-circle-info"></i> Status</h2>
+            <div class="status-row">
+              <div class="status-item">
+                <div class="status-label"><i id="statusIcon" class="fa-regular fa-face-smile"></i> Status</div>
+                <div id="statusText" class="status-value">Empty</div>
+              </div>
+              <div class="status-item">
+                <div class="status-label"><i class="fa-regular fa-clock"></i> Last update</div>
+                <div id="lastUpdated" class="status-value">—</div>
+              </div>
+            </div>
+            <div class="controls">
+              <button id="toggleSimBtn" class="btn" type="button"><i class="fa-solid fa-play"></i> Start Simulation</button>
+              <button id="manualUpdateBtn" class="btn btn-secondary" type="button"><i class="fa-solid fa-rotate"></i> Manual Update</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="history" class="section">
+      <div class="container">
+        <article class="card" aria-labelledby="historyTitle">
+          <div class="card-header">
+            <h2 id="historyTitle" class="card-title"><i class="fa-regular fa-clock"></i> History</h2>
+            <div class="card-actions">
+              <button id="exportCsvBtn" class="btn btn-secondary" type="button"><i class="fa-solid fa-file-arrow-down"></i> Export CSV</button>
+              <button id="clearHistoryBtn" class="btn btn-danger" type="button"><i class="fa-solid fa-broom"></i> Clear History</button>
+            </div>
+          </div>
+          <div class="table-wrap" role="region" aria-live="polite" aria-label="History of past fill levels">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Time</th>
+                  <th scope="col">Fill %</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <!-- Rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <div class="container">
+        <article class="card" aria-labelledby="aboutTitle">
+          <h2 id="aboutTitle" class="card-title"><i class="fa-regular fa-circle-question"></i> About</h2>
+          <p>
+            This Smart Trash Bin uses an ultrasonic sensor to measure the distance to the top of the trash and estimate how full the bin is. In this demo, readings are simulated in the browser. The system updates the gauge, displays a status message, and logs each reading to a persistent history saved in your browser.
+          </p>
+          <p>
+            Benefits include timely alerts when the bin is almost full, reduced overflow, and more efficient waste collection planning. The interface is mobile-friendly and can be hosted entirely on static hosting platforms like GitHub Pages.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <i class="fa-solid fa-leaf"></i>
+        Built with HTML, CSS, and JavaScript. No backend required.
+      </p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
