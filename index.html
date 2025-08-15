@@ -21,6 +21,7 @@
         <a href="#dashboard" class="nav-link"><i class="fa-solid fa-gauge"></i><span>Dashboard</span></a>
         <a href="#history" class="nav-link"><i class="fa-regular fa-clock"></i><span>History</span></a>
         <a href="#about" class="nav-link"><i class="fa-regular fa-circle-question"></i><span>About</span></a>
+        <a href="#usageGuideline" class="nav-link"><i class="fa-solid fa-book"></i><span>UsageGuideline</span></a>
       </nav>
     </div>
   </header>
@@ -114,6 +115,26 @@
           <p>
             Benefits include timely alerts when the bin is almost full, reduced overflow, and more efficient waste collection planning. The interface is mobile-friendly and can be hosted entirely on static hosting platforms like GitHub Pages.
           </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="usageGuideline" class="section">
+      <div class="container">
+        <article class="card" aria-labelledby="usageTitle">
+          <h2 id="usageTitle" class="card-title"><i class="fa-solid fa-book"></i> UsageGuideline</h2>
+          <p>Practical steps to implement smart bins in daily life:</p>
+          <ol>
+            <li><strong>Select hardware</strong>: Waterproof ultrasonic sensor (e.g., JSN‑SR04T) + controller (ESP32, STM32, or NB‑IoT/LTE‑M) + battery pack; use an IP65 enclosure.</li>
+            <li><strong>Mount and calibrate</strong>: Mount the sensor facing down, away from bin walls. Measure empty and full distances to compute fill%.</li>
+            <li><strong>Firmware basics</strong>: Take multiple readings, filter noise (median/EMA), calculate fill%, trigger alerts when crossing 80% and 100% thresholds, sleep between readings.</li>
+            <li><strong>Connectivity</strong>: Choose Wi‑Fi (offices), LoRaWAN (city‑wide), or NB‑IoT/LTE‑M (cellular). Send small, secure payloads with timestamp and battery status.</li>
+            <li><strong>Cloud</strong>: Ingest via MQTT/HTTP, store time‑series data, generate notifications, and expose REST/WebSocket for dashboards.</li>
+            <li><strong>Dashboard</strong>: Point this UI to your backend. Replace simulation with polling or WebSocket/MQTT to live‑update gauge and history.</li>
+            <li><strong>Deploy</strong>: Start with a pilot (5–20 bins), monitor reliability, tune thresholds, then scale to more locations.</li>
+            <li><strong>Maintain</strong>: Clean sensors, check batteries/solar, review data for anomalies, and update firmware OTA if supported.</li>
+          </ol>
+          <p>Tip: For a quick start, use ESP32 + JSN‑SR04T + Wi‑Fi, send readings to a serverless endpoint, and wire this page to that endpoint.</p>
         </article>
       </div>
     </section>
